@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d14" />
+  <title>100m Sprint | Optimization Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d14;
+      --panel: #101923;
+      --panel-2: #0c141e;
+      --border: rgba(151, 177, 198, 0.15);
+      --muted: #8fa2b4;
+      --text: #edf5fb;
+      --green: #b6ff4a;
+      --green-soft: rgba(182, 255, 74, 0.12);
+      --blue: #42c8ff;
+      --blue-soft: rgba(66, 200, 255, 0.12);
+      --red: #ff7272;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(66, 200, 255, 0.08), transparent 35%),
+        radial-gradient(ellipse at 90% 6%, rgba(182, 255, 74, 0.06), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 34px 0 52px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #c3d1dc;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid rgba(182, 255, 74, 0.45);
+      border-radius: 9px;
+      color: var(--green);
+      background: var(--green-soft);
+      font-size: 15px;
+    }
+
+    .unit-tag {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: #a9bbca;
+      background: rgba(255,255,255,0.025);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hero { margin-bottom: 25px; }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 5vw, 48px);
+      line-height: 1.04;
+      letter-spacing: -0.045em;
+      font-weight: 850;
+    }
+
+    h1 span { color: var(--green); }
+    .subtitle {
+      max-width: 690px;
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .question-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 22px 0 20px;
+      padding: 14px 16px;
+      border: 1px solid rgba(66, 200, 255, 0.2);
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(66, 200, 255, 0.07), rgba(66, 200, 255, 0.015));
+      color: #c8d7e2;
+      font-size: 13px;
+    }
+
+    .question-strip strong { color: var(--blue); white-space: nowrap; }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(18, 29, 41, 0.97), rgba(12, 20, 30, 0.97));
+      box-shadow: var(--shadow);
+    }
+
+    .control-card { padding: 19px 20px 17px; }
+    .control-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 5px;
+    }
+
+    .control-heading label {
+      color: #dce8f0;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .control-value {
+      color: var(--green);
+      font-size: 21px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .control-card.energy .control-value { color: var(--blue); }
+    .control-description { margin: 0 0 15px; color: var(--muted); font-size: 11px; }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 6px;
+      margin: 12px 0 9px;
+      border-radius: 999px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background: linear-gradient(90deg, var(--green), rgba(182,255,74,0.22));
+      cursor: pointer;
+    }
+
+    .energy input[type="range"] {
+      background: linear-gradient(90deg, var(--blue), rgba(66,200,255,0.22));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #0c141e;
+      border-radius: 50%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--green);
+      box-shadow: 0 0 0 2px var(--green), 0 0 18px rgba(182,255,74,0.42);
+    }
+
+    .energy input[type="range"]::-webkit-slider-thumb {
+      background: var(--blue);
+      box-shadow: 0 0 0 2px var(--blue), 0 0 18px rgba(66,200,255,0.42);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 3px solid #0c141e;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 2px var(--green);
+    }
+
+    .energy input[type="range"]::-moz-range-thumb {
+      background: var(--blue);
+      box-shadow: 0 0 0 2px var(--blue);
+    }
+
+    .range-ends {
+      display: flex;
+      justify-content: space-between;
+      color: #728596;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .metric-card { min-height: 116px; padding: 17px 18px 15px; }
+    .metric-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .metric-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px var(--green); }
+    .metric-card:nth-child(2) .metric-dot { background: var(--blue); box-shadow: 0 0 9px var(--blue); }
+    .metric-card:nth-child(3) .metric-dot { background: #c08bff; box-shadow: 0 0 9px #c08bff; }
+
+    .metric-value {
+      color: var(--text);
+      font-size: clamp(22px, 3.2vw, 31px);
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-value small { color: #9cafbf; font-size: 12px; font-weight: 650; letter-spacing: 0; }
+    .metric-note { margin-top: 9px; color: #8194a5; font-size: 10px; }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      margin: 0 0 16px;
+      padding: 10px 13px;
+      border: 1px solid rgba(182,255,74,0.18);
+      border-radius: 10px;
+      background: rgba(182,255,74,0.055);
+      color: #c8d8b0;
+      font-size: 12px;
+    }
+
+    .status-line.unreachable {
+      border-color: rgba(255,114,114,0.25);
+      background: rgba(255,114,114,0.07);
+      color: #ffc0c0;
+    }
+
+    .status-icon { font-size: 14px; }
+
+    .graph-panel { padding: 18px 18px 11px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 9px;
+    }
+
+    .section-title { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+    .live-tag {
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 510px;
+      border-radius: 10px;
+      background: #0a121b;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 17px;
+      padding: 10px 4px 3px;
+      color: #91a4b5;
+      font-size: 10px;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 7px; }
+    .legend-swatch { width: 17px; height: 3px; border-radius: 4px; background: var(--green); }
+    .legend-swatch.blue { background: var(--blue); }
+    .legend-swatch.dashed {
+      height: 0;
+      border-top: 2px dashed #f5f7fa;
+      background: transparent;
+    }
+
+    .formula-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 15px 18px;
+    }
+
+    .formula-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #8195a6;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .formula {
+      color: #e1edf5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .formula-note {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      color: #8194a5;
+      font-size: 10px;
+    }
+
+    .history-panel { margin-top: 16px; padding: 19px 20px 14px; }
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .history-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .actions { display: flex; align-items: center; gap: 8px; }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    .primary-btn { color: #10170a; background: var(--green); box-shadow: 0 5px 18px rgba(182,255,74,0.15); }
+    .secondary-btn { color: #b4c4d0; border: 1px solid var(--border); background: rgba(255,255,255,0.035); }
+    .danger-btn { color: #ffaaaa; border: 1px solid rgba(255,114,114,0.2); background: rgba(255,114,114,0.06); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 570px; text-align: left; }
+    th {
+      padding: 10px 11px;
+      border-bottom: 1px solid rgba(151,177,198,0.18);
+      color: #8194a5;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 11px;
+      border-bottom: 1px solid rgba(151,177,198,0.09);
+      color: #d4e0e9;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    td:first-child { color: #8498a9; }
+    .empty-row td { padding: 22px 11px; color: #718596; text-align: center; }
+    .reachable-text { color: var(--green); }
+    .unreachable-text { color: #ff9696; }
+
+    .footer-note {
+      margin: 15px 2px 0;
+      color: #6f8293;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 620px); padding-top: 22px; }
+      .control-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric-card:first-child { grid-column: 1 / -1; }
+      canvas { height: 480px; }
+      .formula-panel { grid-template-columns: 1fr; }
+      .formula-note { grid-column: auto; }
+    }
+
+    @media (max-width: 460px) {
+      .topline { align-items: flex-start; }
+      .unit-tag { font-size: 8px; }
+      .question-strip { display: block; }
+      .question-strip strong { display: block; margin-bottom: 4px; }
+      .metrics { gap: 8px; }
+      .metric-card { padding: 14px 13px; }
+      .graph-panel { padding: 14px 9px 9px; }
+      canvas { height: 455px; }
+      .history-panel { padding: 15px 12px 10px; }
+      .history-head { align-items: flex-start; flex-direction: column; }
+      .actions { width: 100%; }
+      .actions button { flex: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark">↗</span> Performance Lab</div>
+      <div class="unit-tag">AP Calculus AB · Units 3 &amp; 4</div>
+    </div>
+
+    <header class="hero">
+      <p class="eyebrow">The 100-meter sprint / optimization challenge</p>
+      <h1>Find the pace.<br /><span>Own the finish.</span></h1>
+      <p class="subtitle">Tune the runner's acceleration and energy depletion. Watch velocity and position respond, then see whether the model can reach the 100-meter finish line.</p>
+    </header>
+
+    <div class="question-strip">
+      <strong>THE EVERYDAY QUESTION</strong>
+      <span>How should an athlete pace themselves to cover 100 meters before their speed runs out?</span>
+    </div>
+
+    <section class="control-grid" aria-label="Run parameters">
+      <div class="panel control-card">
+        <div class="control-heading">
+          <label for="bSlider">Starting Speed Factor <i>(b)</i></label>
+          <output class="control-value" id="bValue" for="bSlider">12.0</output>
+        </div>
+        <p class="control-description">Controls the runner's initial acceleration · measured in m/s²</p>
+        <input id="bSlider" type="range" min="5" max="15" step="0.5" value="12" />
+        <div class="range-ends"><span>5.0</span><span>15.0</span></div>
+      </div>
+
+      <div class="panel control-card energy">
+        <div class="control-heading">
+          <label for="aSlider">Energy Depletion <i>(a)</i></label>
+          <output class="control-value" id="aValue" for="aSlider">1.5</output>
+        </div>
+        <p class="control-description">Controls how quickly velocity decreases · model coefficient</p>
+        <input id="aSlider" type="range" min="0.5" max="3" step="0.1" value="1.5" />
+        <div class="range-ends"><span>0.5</span><span>3.0</span></div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Live run outputs" aria-live="polite">
+      <article class="panel metric-card">
+        <div class="metric-label"><span class="metric-dot"></span> Race Finish Time</div>
+        <div class="metric-value" id="finishTime">— <small>sec</small></div>
+        <div class="metric-note" id="finishNote">Time to reach 100 meters</div>
+      </article>
+      <article class="panel metric-card">
+        <div class="metric-label"><span class="metric-dot"></span> Peak Velocity</div>
+        <div class="metric-value" id="peakVelocity">— <small>m/s</small></div>
+        <div class="metric-note" id="peakNote">At the vertex of v(t)</div>
+      </article>
+      <article class="panel metric-card">
+        <div class="metric-label"><span class="metric-dot"></span> Initial Acceleration</div>
+        <div class="metric-value" id="initialAcceleration">— <small>m/s²</small></div>
+        <div class="metric-note">v′(0) = b</div>
+      </article>
+    </section>
+
+    <div class="status-line" id="raceStatus" role="status" aria-live="polite">
+      <span class="status-icon" id="statusIcon">●</span>
+      <span id="statusMessage">Calculating the run…</span>
+    </div>
+
+    <section class="panel graph-panel">
+      <div class="section-head">
+        <h2 class="section-title">Live Telemetry</h2>
+        <span class="live-tag">● Live simulation</span>
+      </div>
+      <canvas id="telemetry" role="img" aria-label="Two live graphs showing velocity and position over time, with a vertical marker at the 100-meter finish time when reachable.">
+        Your browser does not support the canvas element.
+      </canvas>
+      <div class="legend" aria-label="Graph legend">
+        <span class="legend-item"><span class="legend-swatch"></span> Velocity v(t)</span>
+        <span class="legend-item"><span class="legend-swatch blue"></span> Position s(t)</span>
+        <span class="legend-item"><span class="legend-swatch dashed"></span> 100m finish / stop marker</span>
+      </div>
+    </section>
+
+    <section class="panel formula-panel" aria-label="Calculus model equations">
+      <div>
+        <span class="formula-label">Velocity model</span>
+        <div class="formula">v(t) = −at² + bt</div>
+      </div>
+      <div>
+        <span class="formula-label">Position model · integral of velocity</span>
+        <div class="formula">s(t) = −(a/3)t³ + (b/2)t²</div>
+      </div>
+      <p class="formula-note">Calculus connection: v′(t) = −2at + b, so the initial acceleration is v′(0) = b. The velocity reaches its maximum at t = b/(2a). Here, <i>a</i> is the positive energy-depletion coefficient, not acceleration.</p>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="history-head">
+        <div>
+          <h2 class="section-title">Saved Runs</h2>
+          <p class="history-subtitle">Compare parameter settings and their modeled sprint outcomes.</p>
+        </div>
+        <div class="actions">
+          <button class="secondary-btn" id="resetButton" type="button">Reset sliders</button>
+          <button class="primary-btn" id="saveButton" type="button">＋ Save run</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Run</th>
+              <th scope="col">Energy depletion (a)</th>
+              <th scope="col">Speed factor (b)</th>
+              <th scope="col">Finish time (s)</th>
+              <th scope="col">Peak velocity (m/s)</th>
+              <th scope="col">100m reached?</th>
+            </tr>
+          </thead>
+          <tbody id="runTableBody">
+            <tr class="empty-row" id="emptyRow"><td colspan="6">No saved runs yet. Adjust the sliders, then save a run to compare it here.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footer-note">This is an idealized mathematical model: it assumes velocity follows the given quadratic for the full sprint.</p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TARGET_DISTANCE = 100;
+      const bSlider = document.getElementById("bSlider");
+      const aSlider = document.getElementById("aSlider");
+      const bValue = document.getElementById("bValue");
+      const aValue = document.getElementById("aValue");
+      const finishTimeEl = document.getElementById("finishTime");
+      const finishNoteEl = document.getElementById("finishNote");
+      const peakVelocityEl = document.getElementById("peakVelocity");
+      const peakNoteEl = document.getElementById("peakNote");
+      const initialAccelerationEl = document.getElementById("initialAcceleration");
+      const statusEl = document.getElementById("raceStatus");
+      const statusIconEl = document.getElementById("statusIcon");
+      const statusMessageEl = document.getElementById("statusMessage");
+      const canvas = document.getElementById("telemetry");
+      const ctx = canvas.getContext("2d");
+      const tableBody = document.getElementById("runTableBody");
+      const saveButton = document.getElementById("saveButton");
+      const resetButton = document.getElementById("resetButton");
+
+      let currentRun = null;
+      let runCount = 0;
+      let resizeObserver = null;
+
+      const COLORS = {
+        green: "#b6ff4a",
+        blue: "#42c8ff",
+        grid: "rgba(151, 177, 198, 0.12)",
+        axis: "#607487",
+        labels: "#8fa2b4",
+        text: "#dce8f0",
+        white: "#f4f7fb",
+        red: "#ff7272",
+        panelLine: "rgba(151, 177, 198, 0.18)"
+      };
+
+      function velocity(t, a, b) {
+        return -a * t * t + b * t;
+      }
+
+      function position(t, a, b) {
+        return -(a / 3) * t * t * t + (b / 2) * t * t;
+      }
+
+      // On [0, b/a], position is increasing. Bisection therefore finds
+      // the first time the runner reaches 100 m, without cubic-formula issues.
+      function findFinishTime(a, b, maxDistance, stopTime) {
+        if (maxDistance < TARGET_DISTANCE - 1e-9) return null;
+        if (Math.abs(maxDistance - TARGET_DISTANCE) <= 1e-9) return stopTime;
+
+        let low = 0;
+        let high = stopTime;
+        for (let i = 0; i < 90; i += 1) {
+          const mid = (low + high) / 2;
+          if (position(mid, a, b) < TARGET_DISTANCE) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return (low + high) / 2;
+      }
+
+      function calculateRun(a, b) {
+        const stopTime = b / a;                 // v(t) returns to zero
+        const peakTime = b / (2 * a);           // vertex of the velocity parabola
+        const peakVelocity = (b * b) / (4 * a);
+        const maxDistance = position(stopTime, a, b);
+        const finishTime = findFinishTime(a, b, maxDistance, stopTime);
+        return { a, b, stopTime, peakTime, peakVelocity, maxDistance, finishTime };
+      }
+
+      function formatNumber(value, digits = 2) {
+        return Number(value).toFixed(digits);
+      }
+
+      function setMetricValue(element, value, unit) {
+        element.innerHTML = `${value} <small>${unit}</small>`;
+      }
+
+      function updateDashboard() {
+        const a = Number(aSlider.value);
+        const b = Number(bSlider.value);
+        const run = calculateRun(a, b);
+        currentRun = run;
+
+        aValue.textContent = a.toFixed(1);
+        bValue.textContent = b.toFixed(1);
+        setMetricValue(finishTimeEl, run.finishTime === null ? "N/A" : formatNumber(run.finishTime), "sec");
+        setMetricValue(peakVelocityEl, formatNumber(run.peakVelocity), "m/s");
+        setMetricValue(initialAccelerationEl, formatNumber(b, 1), "m/s²");
+        peakNoteEl.textContent = `At t = ${formatNumber(run.peakTime)} sec`;
+
+        if (run.finishTime === null) {
+          finishNoteEl.textContent = "100 meters is not reachable";
+          statusEl.classList.add("unreachable");
+          statusIconEl.textContent = "!";
+          statusMessageEl.textContent = `The runner stops after ${formatNumber(run.maxDistance)} m, short of the 100 m target. Try lowering a or increasing b.`;
+        } else {
+          finishNoteEl.textContent = "First time s(t) = 100 m";
+          statusEl.classList.remove("unreachable");
+          statusIconEl.textContent = "●";
+          statusMessageEl.textContent = `100 m reached in ${formatNumber(run.finishTime)} seconds. The model's maximum distance is ${formatNumber(run.maxDistance)} m before velocity returns to zero.`;
+        }
+
+        drawGraph(run);
+      }
+
+      function niceStep(range, targetTicks = 5) {
+        if (!Number.isFinite(range) || range <= 0) return 1;
+        const rough = range / targetTicks;
+        const power = Math.pow(10, Math.floor(Math.log10(rough)));
+        const fraction = rough / power;
+        const niceFraction = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
+        return niceFraction * power;
+      }
+
+      function formatTick(value) {
+        if (Math.abs(value) >= 1000) return value.toFixed(0);
+        if (Math.abs(value) >= 100) return value.toFixed(0);
+        if (Math.abs(value) >= 10) return value.toFixed(0);
+        if (Math.abs(value) >= 1) return value.toFixed(1).replace(/\.0$/, "");
+        return value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+      }
+
+      function drawGraph(run) {
+        const cssWidth = Math.max(300, canvas.clientWidth);
+        const cssHeight = Math.max(400, canvas.clientHeight);
+        const dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssWidth, cssHeight);
+        ctx.fillStyle = "#0a121b";
+        ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+        const isNarrow = cssWidth < 520;
+        const left = isNarrow ? 54 : 68;
+        const right = 20;
+        const plotWidth = cssWidth - left - right;
+        const panelGap = 31;
+        const panelTop = 18;
+        const panelHeight = (cssHeight - panelTop * 2 - panelGap) / 2;
+        const xMax = run.finishTime === null
+          ? run.stopTime
+          : Math.min(run.stopTime, Math.max(run.finishTime * 1.13, run.finishTime + 0.35));
+        const safeXMax = Math.max(0.5, xMax);
+        const sampleEnd = run.finishTime === null ? run.stopTime : safeXMax;
+        let maxVelocity = 0;
+        let maxPosition = TARGET_DISTANCE;
+        const samples = 220;
+        for (let i = 0; i <= samples; i += 1) {
+          const t = (sampleEnd * i) / samples;
+          maxVelocity = Math.max(maxVelocity, velocity(t, run.a, run.b));
+          maxPosition = Math.max(maxPosition, position(t, run.a, run.b));
+        }
+        maxVelocity = Math.max(maxVelocity, run.peakVelocity * 0.35, 1) * 1.12;
+        maxPosition = Math.max(maxPosition, TARGET_DISTANCE) * 1.10;
+        const velocityStep = niceStep(maxVelocity, 4);
+        const positionStep = niceStep(maxPosition, 4);
+        const xStep = niceStep(safeXMax, 5);
+
+        drawPlot({
+          title: "01  VELOCITY vs. TIME",
+          subtitle: "Instantaneous speed of the runner",
+          unit: "Velocity (m/s)",
+          color: COLORS.green,
+          yMax: Math.ceil(maxVelocity / velocityStep) * velocityStep,
+          yStep: velocityStep,
+          xMax: safeXMax,
+          xStep,
+          top: panelTop,
+          height: panelHeight,
+          left,
+          plotWidth,
+          cssWidth,
+          cssHeight,
+          run,
+          valueFunction: (t) => velocity(t, run.a, run.b),
+          finishValue: run.finishTime === null ? null : velocity(run.finishTime, run.a, run.b),
+          markerTime: run.finishTime === null ? run.stopTime : run.finishTime,
+          markerLabel: run.finishTime === null ? "STOP" : "100 m"
+        });
+
+        drawPlot({
+          title: "02  POSITION vs. TIME",
+          subtitle: "Accumulated distance from the starting line",
+          unit: "Position (m)",
+          color: COLORS.blue,
+          yMax: Math.ceil(maxPosition / positionStep) * positionStep,
+          yStep: positionStep,
+          xMax: safeXMax,
+          xStep,
+          top: panelTop + panelHeight + panelGap,
+          height: panelHeight,
+          left,
+          plotWidth,
+          cssWidth,
+          cssHeight,
+          run,
+          valueFunction: (t) => position(t, run.a, run.b),
+          finishValue: run.finishTime === null ? null : TARGET_DISTANCE,
+          markerTime: run.finishTime === null ? run.stopTime : run.finishTime,
+          markerLabel: run.finishTime === null ? "STOP" : "100 m",
+          showTarget: true
+        });
+      }
+
+      function drawPlot(config) {
+        const {
+          title, subtitle, unit, color, yMax, yStep, xMax, xStep,
+          top, height, left, plotWidth, run, valueFunction,
+          markerTime, markerLabel, showTarget = false
+        } = config;
+        const plotTop = top + 43;
+        const plotBottom = top + height - 35;
+        const plotHeight = plotBottom - plotTop;
+        const x = (t) => left + (t / xMax) * plotWidth;
+        const y = (value) => plotBottom - (value / yMax) * plotHeight;
+
+        // Panel heading and subtle divider.
+        ctx.fillStyle = COLORS.text;
+        ctx.font = "800 11px Inter, system-ui, sans-serif";
+        ctx.fillText(title, left, top + 13);
+        ctx.fillStyle = COLORS.labels;
+        ctx.font = "10px Inter, system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(subtitle, left + plotWidth, top + 13);
+        ctx.textAlign = "left";
+        ctx.strokeStyle = COLORS.panelLine;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(left, top + 23);
+        ctx.lineTo(left + plotWidth, top + 23);
+        ctx.stroke();
+
+        // Horizontal gridlines and y-axis tick labels.
+        ctx.font = "9px Inter, system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let value = 0; value <= yMax + yStep * 0.001; value += yStep) {
+          const yy = y(value);
+          ctx.strokeStyle = COLORS.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(left, yy);
+          ctx.lineTo(left + plotWidth, yy);
+          ctx.stroke();
+          ctx.fillStyle = COLORS.labels;
+          ctx.fillText(formatTick(value), left - 9, yy);
+        }
+
+        // Vertical gridlines and x-axis tick labels.
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let value = 0; value <= xMax + xStep * 0.001; value += xStep) {
+          const xx = x(value);
+          ctx.strokeStyle = COLORS.grid;
+          ctx.beginPath();
+          ctx.moveTo(xx, plotTop);
+          ctx.lineTo(xx, plotBottom);
+          ctx.stroke();
+          ctx.fillStyle = COLORS.labels;
+          ctx.fillText(formatTick(value), xx, plotBottom + 7);
+        }
+
+        // Axes and axis titles.
+        ctx.strokeStyle = COLORS.axis;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(left, plotTop);
+        ctx.lineTo(left, plotBottom);
+        ctx.lineTo(left + plotWidth, plotBottom);
+        ctx.stroke();
+        ctx.fillStyle = COLORS.labels;
+        ctx.font = "9px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("Time (seconds)", left + plotWidth / 2, top + height - 1);
+        ctx.save();
+        ctx.translate(13, plotTop + plotHeight / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(unit, 0, 0);
+        ctx.restore();
+
+        // The 100 m target is visible even if the model cannot reach it.
+        if (showTarget && TARGET_DISTANCE <= yMax) {
+          const targetY = y(TARGET_DISTANCE);
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.setLineDash([4, 5]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(left, targetY);
+          ctx.lineTo(left + plotWidth, targetY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#dce8f0";
+          ctx.font = "800 8px Inter, system-ui, sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("100 m TARGET", left + plotWidth - 3, targetY - 3);
+          ctx.restore();
+        }
+
+        // Draw the quadratic velocity or integrated position curve.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left, plotTop, plotWidth, plotHeight);
+        ctx.clip();
+        ctx.beginPath();
+        const steps = Math.max(180, Math.floor(plotWidth * 0.7));
+        for (let i = 0; i <= steps; i += 1) {
+          const t = (xMax * i) / steps;
+          const px = x(t);
+          const py = y(valueFunction(t));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Vertical finish marker (or stop marker if 100 m is unreachable).
+        const markerX = x(markerTime);
+        ctx.strokeStyle = COLORS.white;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(markerX, plotTop);
+        ctx.lineTo(markerX, plotBottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const markerValue = config.finishValue !== null
+          ? config.finishValue
+          : valueFunction(markerTime);
+        const markerY = y(markerValue);
+        ctx.beginPath();
+        ctx.arc(markerX, markerY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.white;
+        ctx.shadowColor = COLORS.white;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+
+        // Marker label stays inside the chart near the marker.
+        ctx.fillStyle = COLORS.white;
+        ctx.font = "800 8px Inter, system-ui, sans-serif";
+        ctx.textAlign = markerX > left + plotWidth - 55 ? "right" : "left";
+        ctx.textBaseline = "top";
+        const labelX = markerX > left + plotWidth - 55 ? markerX - 5 : markerX + 5;
+        ctx.fillText(markerLabel, labelX, plotTop + 5);
+      }
+
+      function addSavedRun() {
+        if (!currentRun) return;
+        runCount += 1;
+        const run = currentRun;
+        const emptyRow = document.getElementById("emptyRow");
+        if (emptyRow) emptyRow.remove();
+
+        const row = document.createElement("tr");
+        const values = [
+          String(runCount),
+          run.a.toFixed(1),
+          run.b.toFixed(1),
+          run.finishTime === null ? "Not reached" : `${run.finishTime.toFixed(2)} s`,
+          `${run.peakVelocity.toFixed(2)} m/s`,
+          run.finishTime === null ? "No" : "Yes"
+        ];
+        values.forEach((value, index) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          if (index === 5) {
+            cell.className = run.finishTime === null ? "unreachable-text" : "reachable-text";
+          }
+          row.appendChild(cell);
+        });
+        tableBody.prepend(row);
+      }
+
+      function resetSliders() {
+        bSlider.value = "12";
+        aSlider.value = "1.5";
+        updateDashboard();
+      }
+
+      bSlider.addEventListener("input", updateDashboard);
+      aSlider.addEventListener("input", updateDashboard);
+      saveButton.addEventListener("click", addSavedRun);
+      resetButton.addEventListener("click", resetSliders);
+
+      if ("ResizeObserver" in window) {
+        resizeObserver = new ResizeObserver(() => {
+          if (currentRun) drawGraph(currentRun);
+        });
+        resizeObserver.observe(canvas);
+      } else {
+        window.addEventListener("resize", () => currentRun && drawGraph(currentRun));
+      }
+
+      updateDashboard();
+    })();
+  </script>
+</body>
+</html>
